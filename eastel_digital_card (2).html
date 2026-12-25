@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eastel Digital Card — Aina</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #eef2ff 0%, #f5f3ff 45%, #fdf2f8 100%);
+      min-height: 100vh;
+      color: #111827;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Color Themes */
+    .theme-purple  { --grad-main: linear-gradient(135deg, #6366f1 0%, #2563eb 52%, #ec4899 100%); --accent-text: #4f46e5; }
+    .theme-navy    { --grad-main: linear-gradient(135deg, #0284c7 0%, #2563eb 52%, #06b6d4 100%); --accent-text: #0284c7; }
+    .theme-sunset  { --grad-main: linear-gradient(135deg, #ec4899 0%, #f43f5e 48%, #f59e0b 100%); --accent-text: #e11d48; }
+    .theme-emerald { --grad-main: linear-gradient(135deg, #059669 0%, #0d9488 50%, #2563eb 100%); --accent-text: #059669; }
+
+    .bg-theme-gradient { background: var(--grad-main); }
+    .text-theme-accent { color: var(--accent-text); }
+
+    /* Rounded-square profile frame with gradient border */
+    .profile-frame {
+      background: var(--grad-main);
+      padding: 3px;
+      border-radius: 22px;
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.28);
+    }
+    .profile-frame-inner {
+      background: #ffffff;
+      border-radius: 19px;
+      padding: 2px;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Plan Card Gradients */
+    .plan-grad-purple { background: linear-gradient(145deg, #7c3aed 0%, #4f46e5 55%, #2563eb 100%); }
+    .plan-grad-pink   { background: linear-gradient(145deg, #ec4899 0%, #f43f5e 65%, #fb7185 100%); }
+    .plan-grad-green  { background: linear-gradient(145deg, #10b981 0%, #059669 55%, #0d9488 100%); }
+
+    /* Floating Bottom Navigation */
+    .floating-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px -6px rgba(17, 24, 39, 0.14), 0 0 0 1px rgba(229, 231, 235, 0.85);
+    }
+    .nav-btn-active {
+      background: var(--grad-main);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.42);
+    }
+
+    .card-shell {
+      box-shadow: 0 18px 45px -12px rgba(79, 70, 229, 0.12), 0 4px 14px -4px rgba(17, 24, 39, 0.05);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: slideUp 0.25s ease-out forwards; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body class="theme-purple flex justify-center items-start py-3 px-2 sm:py-6">
+
+  <!-- Main Mobile Container -->
+  <div id="appRoot" class="w-full max-w-[460px] relative pb-28">
+
+    <!-- ======================= TAB 1: CARD ======================= -->
+    <section id="tab-card" class="tab-panel">
+      <div class="bg-white rounded-[28px] overflow-hidden card-shell border border-white/80">
+        <!-- Gradient Header Banner -->
+        <div class="bg-theme-gradient h-36 px-4 pt-4 relative">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md text-white text-[11px] font-bold tracking-wider px-3 py-1.5 rounded-full border border-white/25">
+              <span>⚡</span> EASTEL 5G
+            </span>
+            <button id="btnShareTop" type="button" class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center text-white hover:bg-white/30 active:scale-95 transition" title="Share Card">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="px-5 pb-6 relative">
+          <!-- Profile Photo & Dealer ID Pill -->
+          <div class="flex items-end justify-between -mt-14 mb-4">
+            <div class="profile-frame w-[104px] h-[104px] shrink-0">
+              <div class="profile-frame-inner overflow-hidden">
+                <img
+                  id="cardAvatar"
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
+                  alt="Dealer Profile Photo"
+                  class="w-full h-full object-cover rounded-[17px]"
+                  onerror="this.src='https://placehold.co/300x300/6366f1/ffffff?text=Aina'"
+                />
+              </div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-100 rounded-2xl pl-3.5 pr-2 py-2 flex items-center gap-2.5 shadow-sm mb-1">
+              <div>
+                <div class="text-[9px] font-bold tracking-wider text-gray-400 uppercase leading-none">DEALER ID</div>
+                <div id="cardDealerId" class="text-[13px] font-extrabold text-gray-900 mt-1 leading-none">EST-8842</div>
+              </div>
+              <button id="btnCopyId" type="button" class="w-8 h-8 rounded-full bg-theme-gradient text-white flex items-center justify-center shadow-sm active:scale-90 transition" title="Copy Dealer ID">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dealer Name, Subtitle & Bio -->
+          <div class="mb-5">
+            <div class="flex items-center gap-2">
+              <h1 id="cardName" class="text-[26px] font-extrabold text-gray-900 tracking-tight leading-tight">Aina</h1>
+              <span class="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0" title="Verified Dealer">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </span>
+            </div>
+            <p id="cardTitle" class="text-[11px] font-extrabold tracking-wide uppercase text-theme-accent mt-1">
+              Dealer Sah Eastel • Simkad &amp; Pelan Data 5G
+            </p>
+            <p id="cardBio" class="text-[13.5px] text-gray-600 leading-relaxed mt-3">
+              Pakar pendaftaran simkad Eastel baharu, kekal nombor lama (MNP) &amp; pelan data tanpa had pantas. Urusan pantas, jujur dan terus aktif!
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="space-y-2.5">
+            <a id="btnWhatsApp" href="https://wa.me/601159006844" target="_blank" rel="noopener"
+               class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-white font-bold text-[15px] shadow-md hover:opacity-95 active:scale-[0.98] transition"
+               style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+              <span class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </span>
+                WhatsApp Now
+              </span>
+              <i data-lucide="arrow-right" class="w-4 h-4 opacity-90"></i>
+            </a>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <a id="btnTelegram" href="https://t.me/addlist/HXKHkyeglYk3N2Y1" target="_blank" rel="noopener"
+                 class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl text-white font-bold text-[13.5px] shadow-md hover:opacity-95 active:scale-[0.98] transition"
+                 style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                Telegram
+              </a>
+              <a id="btnCoverage" href="https://www.google.com/maps" target="_blank" rel="noopener"
+                 class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl text-white font-bold text-[13.5px] shadow-md hover:opacity-95 active:scale-[0.98] transition"
+                 style="background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                Check Coverage
+              </a>
+            </div>
+
+            <button id="btnOpenDesc" type="button"
+                    class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-white font-bold text-[14.5px] shadow-md hover:opacity-95 active:scale-[0.98] transition"
+                    style="background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 65%, #ec4899 100%);">
+              <span class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center">
+                  <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                </span>
+                Simple Eastel Description
+              </span>
+              <i data-lucide="arrow-right" class="w-4 h-4 opacity-90"></i>
+            </button>
+
+            <!-- Custom Buttons Container (synced from Design tab) -->
+            <div id="cardCustomButtons" class="space-y-2.5"></div>
+
+            <!-- Inline QR Code Card -->
+            <div class="mt-4 rounded-2xl bg-gray-50 border border-gray-100 p-4 text-center space-y-3">
+              <div class="text-[11px] font-extrabold tracking-wider text-gray-500 uppercase flex items-center justify-center gap-1.5">
+                <i data-lucide="qr-code" class="w-4 h-4 text-theme-accent"></i>
+                Scan QR Code
+              </div>
+              <div class="flex justify-center">
+                <img id="cardQrImg" alt="QR Code" class="w-36 h-36 rounded-xl bg-white p-2 border border-gray-200 object-contain shadow-sm" />
+              </div>
+              <button id="btnShowQR" type="button"
+                      class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-100 border border-gray-200/80 text-gray-800 font-bold text-[12.5px] flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                <i data-lucide="share-2" class="w-3.5 h-3.5 text-theme-accent"></i>
+                Show QR Code &amp; Share Card Link
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 2: PLAN ======================= -->
+    <section id="tab-plan" class="tab-panel hidden">
+      <div class="bg-white rounded-[28px] p-5 card-shell border border-white/80">
+        <div class="flex items-start justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-[22px] font-extrabold text-gray-900 leading-tight">Eastel Data Plan</h2>
+            <p class="text-[12.5px] text-gray-500 mt-0.5">The best plan choice for your daily use.</p>
+          </div>
+          <button id="btnAddPlan" type="button" class="bg-theme-gradient text-white text-[13px] font-bold px-4 py-2 rounded-full shadow-md active:scale-95 transition shrink-0">
+            + Add
+          </button>
+        </div>
+
+        <div id="plansContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 3: TESTIMONIALS ======================= -->
+    <section id="tab-testimonials" class="tab-panel hidden">
+      <div class="bg-white rounded-[28px] p-5 card-shell border border-white/80">
+        <div class="flex items-start justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-[22px] font-extrabold text-gray-900 leading-tight">Customer Testimonials</h2>
+            <p class="text-[12.5px] text-gray-500 mt-0.5">Real feedback from our Eastel users.</p>
+          </div>
+          <button id="btnAddTestimonial" type="button" class="bg-theme-gradient text-white text-[13px] font-bold px-4 py-2 rounded-full shadow-md active:scale-95 transition shrink-0">
+            + Add
+          </button>
+        </div>
+
+        <div id="testimonialsContainer"></div>
+
+        <!-- Custom Testimonial Form -->
+        <div id="testimonialForm" class="hidden mt-4 bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+          <input type="hidden" id="editTestiIndex" value="-1" />
+          <div class="text-[13px] font-extrabold text-gray-900">Tambah / Edit Testimoni</div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Nama Pelanggan</label>
+            <input id="testiName" type="text" placeholder="Contoh: Amirul H." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Rating (Bintang)</label>
+            <select id="testiRating" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+              <option value="4">⭐⭐⭐⭐ (4/5)</option>
+              <option value="3">⭐⭐⭐ (3/5)</option>
+              <option value="2">⭐⭐ (2/5)</option>
+              <option value="1">⭐ (1/5)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Maklum Balas / Komen</label>
+            <textarea id="testiMessage" rows="3" placeholder="Tulis feedback pelanggan di sini..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Label / Tarikh (Pilihan)</label>
+            <input id="testiTag" type="text" placeholder="Contoh: Pelanggan MNP • Dis 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Gambar Testimoni (Pilihan)</label>
+            <input id="testiImageFile" type="file" accept="image/*" class="block w-full text-[12px] text-gray-500 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-[12px] file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            <div id="testiImagePreviewWrap" class="hidden mt-2 relative inline-block">
+              <img id="testiImagePreview" src="" alt="Pratonton Gambar Testimoni" class="w-24 h-24 object-cover rounded-xl border border-gray-200 shadow-sm" />
+              <button id="btnRemoveTestiImage" type="button" class="mt-1.5 block text-[11px] font-bold text-rose-600 hover:underline">Buang Gambar</button>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button id="btnSaveTestimonial" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[12.5px] font-bold transition active:scale-95">
+              Save
+            </button>
+            <button id="btnCancelTestimonial" type="button" class="px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-[12.5px] font-bold transition">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB 4: DESIGN (DEALER MODE) ======================= -->
+    <section id="tab-design" class="tab-panel hidden">
+      <!-- Dealer Login Screen -->
+      <div id="dealerLoginView" class="bg-white rounded-[28px] p-6 card-shell border border-white/80 space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-theme-gradient text-white flex items-center justify-center shadow-lg">
+            <i data-lucide="shield-check" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-[22px] font-extrabold text-gray-900">Dealer Mode Login</h2>
+          <p class="text-[12.5px] text-gray-500">Log masuk untuk mengurus Digital Card anda (maksimum 2 peranti aktif serentak).</p>
+        </div>
+
+        <form id="dealerLoginForm" class="space-y-3.5">
+          <!-- Nombor Telefon Dealer directly ABOVE Password -->
+          <div>
+            <label for="loginPhone" class="block text-[12px] font-bold text-gray-700 mb-1">Nombor Telefon Dealer</label>
+            <input
+              id="loginPhone"
+              type="tel"
+              placeholder="Contoh: 01159006844"
+              value="601159006844"
+              class="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-[14px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              required
+            />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-[12px] font-bold text-gray-700 mb-1">Password</label>
+            <input
+              id="loginPassword"
+              type="password"
+              placeholder="Masukkan kata laluan (demo: eastel123)"
+              value="eastel123"
+              class="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-[14px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              required
+            />
+          </div>
+
+          <div id="loginErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[12.5px] font-semibold text-rose-700"></div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-theme-gradient text-white font-bold text-[14.5px] shadow-md hover:opacity-95 active:scale-[0.98] transition">
+            Log Masuk Dealer Mode
+          </button>
+        </form>
+
+        <div class="pt-2 border-t border-gray-100">
+          <button id="btnTestThirdDeviceLogin" type="button" class="w-full py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[12.5px] font-bold transition">
+            Uji Login Peranti Ke-3 (Had 2 Peranti)
+          </button>
+          <p class="text-[11px] text-center text-gray-400 mt-2">Kata laluan demo: <span class="font-bold text-gray-600">eastel123</span></p>
+        </div>
+      </div>
+
+      <!-- Dealer Editor View (When Logged In) -->
+      <div id="dealerEditorView" class="hidden bg-white rounded-[28px] p-5 card-shell border border-white/80 space-y-6">
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            DEALER MODE ACTIVE
+          </span>
+          <button id="btnLogout" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[12px] font-bold transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            Log Out
+          </button>
+        </div>
+
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-[22px] font-extrabold text-gray-900 leading-tight">Design Your Card</h2>
+            <p class="text-[12.5px] text-gray-500 mt-0.5">All changes are saved automatically.</p>
+          </div>
+          <span id="cardVersionBadge" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">v1</span>
+        </div>
+
+        <!-- 1. CHOOSE A COLOR THEME -->
+        <div class="space-y-2.5">
+          <div class="text-[11.5px] font-extrabold tracking-wider text-gray-500 uppercase flex items-center gap-1.5">
+            <span>🎨</span> CHOOSE A COLOR THEME
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-theme="purple" class="theme-opt text-left p-2.5 rounded-2xl border-2 border-indigo-500 bg-gray-50/70 transition">
+              <div class="h-10 rounded-xl mb-2" style="background: linear-gradient(135deg, #6366f1 0%, #2563eb 52%, #ec4899 100%);"></div>
+              <div class="text-[12.5px] font-bold text-gray-800">Eastel Purple</div>
+            </button>
+            <button type="button" data-theme="navy" class="theme-opt text-left p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/70 transition">
+              <div class="h-10 rounded-xl mb-2" style="background: linear-gradient(135deg, #0284c7 0%, #2563eb 52%, #06b6d4 100%);"></div>
+              <div class="text-[12.5px] font-bold text-gray-800">Navy Blue</div>
+            </button>
+            <button type="button" data-theme="sunset" class="theme-opt text-left p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/70 transition">
+              <div class="h-10 rounded-xl mb-2" style="background: linear-gradient(135deg, #ec4899 0%, #f43f5e 48%, #f59e0b 100%);"></div>
+              <div class="text-[12.5px] font-bold text-gray-800">Sunset Pink</div>
+            </button>
+            <button type="button" data-theme="emerald" class="theme-opt text-left p-2.5 rounded-2xl border-2 border-gray-100 bg-gray-50/70 transition">
+              <div class="h-10 rounded-xl mb-2" style="background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #2563eb 100%);"></div>
+              <div class="text-[12.5px] font-bold text-gray-800">Emerald Green</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. DEALER PROFILE -->
+        <div class="space-y-3 border-t border-gray-100 pt-5">
+          <div class="text-[11.5px] font-extrabold tracking-wider text-gray-500 uppercase flex items-center gap-1.5">
+            <i data-lucide="user-pen" class="w-4 h-4 text-theme-accent"></i>
+            DEALER PROFILE
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Profile Photo (URL / Upload)</label>
+            <input id="inpPhotoUrl" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px] mb-2" />
+            <input id="inpPhotoFile" type="file" accept="image/*" class="block w-full text-[12px] text-gray-500 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-[12px] file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Dealer Name</label>
+            <input id="inpName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Title / Title</label>
+            <input id="inpTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Dealer ID</label>
+            <input id="inpDealerId" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Short Bio</label>
+            <textarea id="inpBio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]"></textarea>
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">WhatsApp number</label>
+            <input id="inpWhatsapp" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Telegram Link</label>
+            <input id="inpTelegram" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Coverage Check Link</label>
+            <input id="inpCoverage" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+        </div>
+
+        <!-- 3. QR CODE SETTINGS -->
+        <div class="space-y-3 border-t border-gray-100 pt-5">
+          <div class="text-[11.5px] font-extrabold tracking-wider text-gray-500 uppercase flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4 text-theme-accent"></i>
+            QR CODE SETTINGS
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnQrUseCurrent" type="button" class="py-2 px-3 rounded-xl bg-indigo-50 text-indigo-700 text-[11.5px] font-bold hover:bg-indigo-100 transition">Use Current Card Link</button>
+            <button id="btnQrUseWa" type="button" class="py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 text-[11.5px] font-bold hover:bg-emerald-100 transition">Use WhatsApp Link</button>
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">QR Code Link / Data</label>
+            <input id="inpQrLink" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Or Upload Your Own QR Image</label>
+            <div class="flex items-center gap-2">
+              <input id="inpQrFile" type="file" accept="image/*" class="block w-full text-[12px] text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[12px] file:font-bold file:bg-indigo-50 file:text-indigo-700" />
+              <button id="btnResetQrImg" type="button" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-[12px] font-bold shrink-0">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SIMPLE EASTEL DESCRIPTION -->
+        <div class="space-y-3 border-t border-gray-100 pt-5">
+          <div class="text-[11.5px] font-extrabold tracking-wider text-gray-500 uppercase flex items-center gap-1.5">
+            <i data-lucide="play-circle" class="w-4 h-4 text-orange-500"></i>
+            SIMPLE EASTEL DESCRIPTION
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Description Text</label>
+            <textarea id="inpDescText" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]"></textarea>
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-gray-700 mb-1">Video Link (YouTube / TikTok / etc.)</label>
+            <input id="inpVideoLink" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+          </div>
+        </div>
+
+        <!-- 5. CUSTOM BUTTONS -->
+        <div class="space-y-3 border-t border-gray-100 pt-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-[11.5px] font-extrabold tracking-wider text-gray-500 uppercase">
+              <i data-lucide="link" class="w-4 h-4 text-theme-accent"></i>
+              CUSTOM BUTTONS
+            </div>
+            <button id="btnAddCustomBtn" type="button" class="bg-theme-gradient text-white text-[12px] font-bold px-3.5 py-1.5 rounded-full shadow-sm active:scale-95 transition">
+              + Add Button
+            </button>
+          </div>
+
+          <div id="customButtonsList" class="text-center text-[12.5px] italic text-gray-400 py-2">
+            No more extra buttons.
+          </div>
+
+          <!-- Custom Button Form -->
+          <div id="customBtnForm" class="hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+            <input type="hidden" id="editBtnIndex" value="-1" />
+            <div class="text-[12.5px] font-extrabold text-gray-900">Tambah / Edit Butang</div>
+            <div>
+              <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Nama Butang</label>
+              <input id="cbLabel" type="text" placeholder="Contoh: TikTok Shop" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Pautan (URL)</label>
+              <input id="cbUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Ikon (Emoji)</label>
+              <input id="cbIcon" type="text" value="🔗" placeholder="Contoh: 🛍️ / 📍 / 💬" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Warna / Gradien</label>
+              <select id="cbColor" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="linear-gradient(135deg, #6366f1 0%, #a855f7 100%)">Eastel Purple</option>
+                <option value="linear-gradient(135deg, #10b981 0%, #059669 100%)">Emerald Green</option>
+                <option value="linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)">Ocean Blue</option>
+                <option value="linear-gradient(135deg, #f59e0b 0%, #ec4899 100%)">Sunset Pink</option>
+                <option value="linear-gradient(135deg, #1e293b 0%, #475569 100%)">Dark Slate</option>
+              </select>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button id="btnSaveCustomBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[12.5px] font-bold transition active:scale-95">
+                Save
+              </button>
+              <button id="btnCancelCustomBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-[12.5px] font-bold transition">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. DEALER MODE SECURITY -->
+        <div class="space-y-4 border-t border-gray-100 pt-5">
+          <div class="text-[11.5px] font-extrabold tracking-wider text-gray-500 uppercase flex items-center gap-1.5">
+            <i data-lucide="shield" class="w-4 h-4 text-theme-accent"></i>
+            DEALER MODE SECURITY
+          </div>
+
+          <div class="flex gap-2">
+            <input id="inpNewPassword" type="password" placeholder="New password..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+            <button id="btnChangePassword" type="button" class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-[12.5px] font-bold transition">Change</button>
+          </div>
+
+          <!-- Active Device Sessions Panel -->
+          <div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="text-[12px] font-extrabold text-indigo-900">Sesi Peranti Aktif (<span id="activeDeviceCount">1</span>/2)</div>
+              <button id="btnLogoutOthers" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">Log Keluar Peranti Lain</button>
+            </div>
+            <div id="deviceSessionsList" class="space-y-2"></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnTestThirdDevice" type="button" class="py-2 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition">
+                Uji Login Peranti Ke-3
+              </button>
+              <button id="btnTestConflict" type="button" class="py-2 px-2.5 rounded-xl bg-white hover:bg-gray-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold transition">
+                Uji Konflik Suntingan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="space-y-2.5 pt-2">
+          <button id="btnSaveChanges" type="button" class="w-full py-3.5 rounded-2xl text-white font-bold text-[14.5px] flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Save Changes
+          </button>
+          <button id="btnViewResults" type="button" class="w-full py-3.5 rounded-2xl bg-theme-gradient text-white font-bold text-[14.5px] flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            View Results on Cards
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ======================= FLOATING BOTTOM NAVIGATION ======================= -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[436px] floating-nav rounded-[24px] p-1.5 z-40">
+    <div class="grid grid-cols-4 gap-1">
+      <button type="button" data-tab="card" class="nav-btn nav-btn-active flex flex-col items-center justify-center py-2.5 rounded-[18px] transition">
+        <i data-lucide="id-card" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-1">Card</span>
+      </button>
+      <button type="button" data-tab="plan" class="nav-btn flex flex-col items-center justify-center py-2.5 rounded-[18px] text-gray-500 hover:bg-gray-50 transition">
+        <i data-lucide="wifi" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-1">Plan</span>
+      </button>
+      <button type="button" data-tab="testimonials" class="nav-btn flex flex-col items-center justify-center py-2.5 rounded-[18px] text-gray-500 hover:bg-gray-50 transition">
+        <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-1">Testimonials</span>
+      </button>
+      <button type="button" data-tab="design" class="nav-btn flex flex-col items-center justify-center py-2.5 rounded-[18px] text-gray-500 hover:bg-gray-50 transition">
+        <i data-lucide="wand-sparkles" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold mt-1">Design</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================= MODAL: PLAN ADD / EDIT ======================= -->
+  <div id="planModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] max-w-[380px] w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="planModalTitle" class="text-[17px] font-extrabold text-gray-900">Tambah Pelan</h3>
+        <button id="btnClosePlanModal" type="button" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="editPlanId" value="" />
+      <div>
+        <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Nama Pelan</label>
+        <input id="plName" type="text" placeholder="Contoh: Turbo 5G 50" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Harga</label>
+          <input id="plPrice" type="text" placeholder="RM50" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+        </div>
+        <div>
+          <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Badge (Pilihan)</label>
+          <input id="plBadge" type="text" placeholder="BEST SELLER" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Sub-tajuk</label>
+        <input id="plSubtitle" type="text" placeholder="Unlimited 5G Data • 30 Days" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]" />
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Tema Warna Kad</label>
+        <select id="plStyle" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]">
+          <option value="plan-grad-purple">Blue-Purple Gradient</option>
+          <option value="plan-grad-pink">Pink-Coral Gradient</option>
+          <option value="plan-grad-green">Green-Teal Gradient</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11.5px] font-bold text-gray-600 mb-1">Ciri-ciri (1 baris setiap satu)</label>
+        <textarea id="plFeatures" rows="3" placeholder="Unlimited 5G/4G internet&#10;Unlimited calls to all networks&#10;Free 15GB hotspot" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[13px]"></textarea>
+      </div>
+      <button id="btnSavePlan" type="button" class="w-full py-3 rounded-2xl bg-theme-gradient text-white font-bold text-[13.5px] shadow-md">Simpan Pelan</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: CONFLICT RESOLUTION ======================= -->
+  <div id="conflictModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] max-w-[380px] w-full p-5 shadow-2xl space-y-4">
+      <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="text-[18px] font-extrabold text-gray-900">Konflik Suntingan Dikesan</h3>
+        <p class="text-[13px] text-gray-600 mt-1 leading-relaxed">
+          Peranti lain telah mengemas kini Digital Card ini ketika anda sedang mengedit. Pilih tindakan supaya perubahan tidak hilang:
+        </p>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button id="btnConflictReload" type="button" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[13.5px] transition">
+          Muat Semula Data Terkini
+        </button>
+        <button id="btnConflictOverwrite" type="button" class="w-full py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-[13.5px] transition">
+          Simpan Ganti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: MAX 2 DEVICES WARNING ======================= -->
+  <div id="deviceLimitModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] max-w-[360px] w-full p-5 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+        <i data-lucide="smartphone-nfc" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="text-[18px] font-extrabold text-gray-900">Had 2 Peranti Dicapai</h3>
+        <p class="text-[13px] text-gray-600 mt-1 leading-relaxed">
+          Satu akaun dealer hanya dibenarkan aktif pada maksimum <strong>2 peranti</strong> serentak. Sila log keluar dari peranti lain terlebih dahulu.
+        </p>
+      </div>
+      <button id="btnCloseDeviceLimitModal" type="button" class="w-full py-3 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-[13.5px] transition">
+        Faham
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: QR CODE ======================= -->
+  <div id="qrModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] max-w-[360px] w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[17px] font-extrabold text-gray-900">QR Code &amp; Card Link</h3>
+        <button id="btnCloseQr" type="button" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex flex-col items-center">
+        <img id="qrModalImg" alt="QR Code" class="w-48 h-48 rounded-xl bg-white p-2 border border-gray-200 object-contain" />
+        <p id="qrModalUrl" class="text-[11.5px] text-gray-500 mt-3 break-all"></p>
+      </div>
+      <button id="btnCopyCardLink" type="button" class="w-full py-3 rounded-2xl bg-theme-gradient text-white font-bold text-[13.5px] shadow-md">
+        Salin Pautan Kad
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: SIMPLE EASTEL DESCRIPTION ======================= -->
+  <div id="descModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] max-w-[380px] w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-extrabold text-gray-900">Simple Eastel Description</h3>
+        <button id="btnCloseDesc" type="button" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="descModalText" class="text-[13.5px] text-gray-600 leading-relaxed whitespace-pre-line"></p>
+      <a id="descModalVideo" href="https://www.youtube.com" target="_blank" rel="noopener" class="w-full py-3 rounded-2xl text-white font-bold text-[13.5px] flex items-center justify-center gap-2 shadow-md" style="background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 100%);">
+        <i data-lucide="play-circle" class="w-4 h-4"></i>
+        Tonton Video Penerangan
+      </a>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: TESTIMONIAL IMAGE LIGHTBOX ======================= -->
+  <div id="testiLightboxModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[55] flex items-center justify-center p-4">
+    <div class="relative max-w-[420px] w-full">
+      <button id="btnCloseTestiLightbox" type="button" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-white text-gray-800 shadow-lg flex items-center justify-center hover:bg-gray-100 transition" title="Tutup">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <img id="testiLightboxImg" src="" alt="Gambar Testimoni" class="w-full max-h-[80vh] object-contain rounded-2xl bg-white shadow-2xl" />
+    </div>
+  </div>
+
+  <!-- ======================= TOAST ======================= -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-gray-900 text-white text-[12.5px] font-semibold px-4 py-2.5 rounded-full shadow-xl max-w-[90vw] text-center"></div>
+
+  <script>
+    // =========================================================================
+    // STORAGE & REALTIME SYNC (localStorage + BroadcastChannel)
+    // =========================================================================
+    const KEY_CARD = 'eastel_digital_card_v2';
+    const KEY_SESSIONS = 'eastel_dealer_sessions_v2';
+    const KEY_AUTH = 'eastel_dealer_password_v2';
+    const MAX_DEVICES = 2;
+
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('eastel_sync_v2') : null;
+
+    const CURRENT_DEVICE_ID = localStorage.getItem('eastel_this_device_id') || (() => {
+      const id = 'dev-' + Math.random().toString(36).slice(2, 9);
+      localStorage.setItem('eastel_this_device_id', id);
+      return id;
+    })();
+
+    function getDeviceLabel() {
+      const ua = navigator.userAgent;
+      const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Peranti';
+      const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : /Firefox/i.test(ua) ? 'Firefox' : 'Browser';
+      return `${br} • ${os}`;
+    }
+
+    const DEFAULT_CARD = {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      theme: 'purple',
+      photoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      name: 'Aina',
+      title: 'Dealer Sah Eastel • Simkad & Pelan Data 5G',
+      dealerId: 'EST-8842',
+      bio: 'Pakar pendaftaran simkad Eastel baharu, kekal nombor lama (MNP) & pelan data tanpa had pantas. Urusan pantas, jujur dan terus aktif!',
+      whatsapp: '601159006844',
+      telegram: 'https://t.me/addlist/HXKHkyeglYk3N2Y1',
+      coverage: 'https://www.google.com/maps',
+      qrLink: 'https://wa.me/601159006844',
+      qrCustomImg: '',
+      descText: 'Eastel menawarkan simkad 5G/4G dengan pelan data tanpa had mampu milik, liputan meluas di seluruh Malaysia, dan tiada kontrak tersembunyi. Anda boleh daftar nombor baharu atau kekalkan nombor lama (MNP) dengan pantas.',
+      videoLink: 'https://www.youtube.com',
+      customButtons: [],
+      plans: [
+        {
+          id: 'p1',
+          badge: 'BEST SELLER',
+          name: 'Turbo 5G 50',
+          subtitle: 'Unlimited 5G Data • 30 Days',
+          price: 'RM50',
+          period: '/month',
+          style: 'plan-grad-purple',
+          features: ['Unlimited 5G/4G internet', 'Unlimited calls to all networks', 'Free 15GB hotspot']
+        },
+        {
+          id: 'p2',
+          badge: '',
+          name: 'Value 35',
+          subtitle: '40GB High-Speed • 30 Days',
+          price: 'RM35',
+          period: '/month',
+          style: 'plan-grad-pink',
+          features: ['40GB fast data', 'Unlimited calls', 'Suitable for students & daily use']
+        },
+        {
+          id: 'p3',
+          badge: '',
+          name: 'Pro Family 85',
+          subtitle: 'High-Speed Family Plan • 30 Days',
+          price: 'RM85',
+          period: '/month',
+          style: 'plan-grad-green',
+          features: ['Unlimited 5G/4G ultra data', '50GB large hotspot', 'VIP priority support']
+        }
+      ],
+      testimonials: []
+    };
+
+    function loadCard() {
+      try {
+        const raw = localStorage.getItem(KEY_CARD);
+        if (!raw) return structuredClone(DEFAULT_CARD);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_CARD), ...parsed };
+      } catch {
+        return structuredClone(DEFAULT_CARD);
+      }
+    }
+
+    function getSessions() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_SESSIONS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions(sessions) {
+      try {
+        localStorage.setItem(KEY_SESSIONS, JSON.stringify(sessions));
+      } catch {}
+    }
+
+    function getPassword() {
+      return localStorage.getItem(KEY_AUTH) || 'eastel123';
+    }
+
+    // Optimistic locking commit function
+    function commitCard(force = false) {
+      const latest = loadCard();
+      if (!force && latest.version !== localVersion) {
+        document.getElementById('conflictModal').classList.remove('hidden');
+        return false;
+      }
+      cardState.version = (latest.version || 1) + 1;
+      cardState.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(KEY_CARD, JSON.stringify(cardState));
+      } catch {
+        showToast('Storan penuh! Cuba padam atau gunakan gambar bersaiz lebih kecil.');
+        return false;
+      }
+      localVersion = cardState.version;
+      const badge = document.getElementById('cardVersionBadge');
+      if (badge) badge.textContent = 'v' + cardState.version;
+      if (channel) channel.postMessage({ type: 'CARD_UPDATED', version: cardState.version });
+      return true;
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'CARD_UPDATED') {
+          cardState = loadCard();
+          localVersion = cardState.version;
+          renderAll();
+          showToast('Data disegerakkan dari peranti lain (v' + cardState.version + ').');
+        }
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-anim');
+      void el.offsetWidth;
+      el.classList.add('toast-anim');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Berjaya disalin!');
+      } catch {
+        showToast('Gagal menyalin teks.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let cardState = loadCard();
+    let localVersion = cardState.version;
+    let isLoggedIn = sessionStorage.getItem('eastel_dealer_logged_in') === 'true';
+    let currentTestiImageData = '';
+
+    // =========================================================================
+    // TESTIMONIAL IMAGE COMPRESSION (HTML5 Canvas -> Base64 JPEG)
+    // =========================================================================
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca fail gambar.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            try {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch {
+              resolve(reader.result);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setTestiImagePreview(dataUrl) {
+      currentTestiImageData = dataUrl || '';
+      const wrap = document.getElementById('testiImagePreviewWrap');
+      const img = document.getElementById('testiImagePreview');
+      const fileInp = document.getElementById('testiImageFile');
+      if (currentTestiImageData) {
+        img.src = currentTestiImageData;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+        if (fileInp) fileInp.value = '';
+      }
+    }
+
+    window.openTestiLightbox = function(idx) {
+      const t = (cardState.testimonials || [])[idx];
+      if (!t || !t.image) return;
+      document.getElementById('testiLightboxImg').src = t.image;
+      document.getElementById('testiLightboxModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    // =========================================================================
+    // DEVICE SESSION MANAGEMENT (MAX 2 DEVICES)
+    // =========================================================================
+    function ensureDeviceRegistered() {
+      let sessions = getSessions();
+      const existing = sessions.find(s => s.id === CURRENT_DEVICE_ID);
+      if (existing) {
+        existing.lastActiveAt = new Date().toISOString();
+        saveSessions(sessions);
+        return { allowed: true };
+      }
+      if (sessions.length >= MAX_DEVICES) {
+        return {
+          allowed: false,
+          message: 'Had maksimum 2 peranti aktif telah dicapai. Sila log keluar dari peranti lain terlebih dahulu.'
+        };
+      }
+      sessions.push({ id: CURRENT_DEVICE_ID, label: getDeviceLabel(), lastActiveAt: new Date().toISOString() });
+      if (sessions.length === 1) {
+        sessions.push({ id: 'dev-sample-2', label: 'Safari • iPhone', lastActiveAt: new Date(Date.now() - 120000).toISOString() });
+      }
+      saveSessions(sessions);
+      return { allowed: true };
+    }
+
+    function renderDeviceSessions() {
+      const sessions = getSessions();
+      const countEl = document.getElementById('activeDeviceCount');
+      const listEl = document.getElementById('deviceSessionsList');
+      if (!countEl || !listEl) return;
+      countEl.textContent = sessions.length;
+      if (!sessions.length) {
+        listEl.innerHTML = '<div class="text-[12px] text-gray-400">Tiada sesi aktif.</div>';
+        return;
+      }
+      listEl.innerHTML = sessions.map((s, i) => {
+        const isCurrent = s.id === CURRENT_DEVICE_ID;
+        const t = new Date(s.lastActiveAt).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="flex items-center justify-between bg-white border border-indigo-100 rounded-xl px-3 py-2">
+            <div class="min-w-0">
+              <div class="text-[12.5px] font-bold text-gray-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${isCurrent ? 'bg-emerald-500' : 'bg-blue-500'}"></span>
+                ${s.label} ${isCurrent ? '<span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">Peranti Ini</span>' : ''}
+              </div>
+              <div class="text-[11px] text-gray-400">Peranti ${i + 1} • Aktif ${t}</div>
+            </div>
+            ${!isCurrent ? `<button type="button" onclick="removeSession('${s.id}')" class="text-[11px] font-bold text-rose-600 hover:underline ml-2">Log Keluar</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.removeSession = function(id) {
+      saveSessions(getSessions().filter(s => s.id !== id));
+      renderDeviceSessions();
+      showToast('Peranti tersebut telah dilog keluar.');
+    };
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function applyTheme(theme) {
+      document.body.classList.remove('theme-purple', 'theme-navy', 'theme-sunset', 'theme-emerald');
+      document.body.classList.add('theme-' + (theme || 'purple'));
+      document.querySelectorAll('.theme-opt').forEach(btn => {
+        const active = btn.dataset.theme === theme;
+        btn.classList.toggle('border-indigo-500', active);
+        btn.classList.toggle('border-gray-100', !active);
+      });
+    }
+
+    function getQrImageSrc() {
+      const link = cardState.qrLink || window.location.href;
+      return cardState.qrCustomImg || `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(link)}`;
+    }
+
+    function renderCardTab() {
+      applyTheme(cardState.theme);
+      document.getElementById('cardAvatar').src = cardState.photoUrl || 'https://placehold.co/300x300/6366f1/ffffff?text=Aina';
+      document.getElementById('cardName').textContent = cardState.name;
+      document.getElementById('cardTitle').textContent = cardState.title;
+      document.getElementById('cardDealerId').textContent = cardState.dealerId;
+      document.getElementById('cardBio').textContent = cardState.bio;
+      document.getElementById('btnWhatsApp').href = 'https://wa.me/' + (cardState.whatsapp || '').replace(/\D/g, '');
+      document.getElementById('btnTelegram').href = cardState.telegram || '#';
+      document.getElementById('btnCoverage').href = cardState.coverage || '#';
+      document.getElementById('cardQrImg').src = getQrImageSrc();
+
+      const cbWrap = document.getElementById('cardCustomButtons');
+      cbWrap.innerHTML = (cardState.customButtons || []).map(b => `
+        <a href="${b.url}" target="_blank" rel="noopener"
+           class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-white font-bold text-[14px] shadow-md hover:opacity-95 active:scale-[0.98] transition"
+           style="background: ${b.color || 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)'};">
+          <span class="flex items-center gap-2.5 truncate">
+            <span>${b.icon || '🔗'}</span>
+            <span class="truncate">${b.label}</span>
+          </span>
+          <i data-lucide="arrow-right" class="w-4 h-4 opacity-90 shrink-0"></i>
+        </a>
+      `).join('');
+    }
+
+    function renderPlansTab() {
+      const wrap = document.getElementById('plansContainer');
+      const wa = (cardState.whatsapp || '').replace(/\D/g, '');
+      wrap.innerHTML = (cardState.plans || []).map(p => `
+        <div class="${p.style || 'plan-grad-purple'} rounded-[24px] p-5 text-white shadow-lg relative overflow-hidden">
+          ${p.badge ? `<span class="inline-flex items-center gap-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold tracking-wider px-2.5 py-1 rounded-full mb-3 uppercase">🔥 ${p.badge}</span>` : ''}
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-[19px] font-extrabold leading-tight">${p.name}</h3>
+              <p class="text-[12px] text-white/85 mt-0.5">${p.subtitle || ''}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[24px] font-extrabold leading-none">${p.price}</div>
+              <div class="text-[11px] text-white/80 mt-0.5">${p.period || '/month'}</div>
+            </div>
+          </div>
+          <ul class="mt-4 space-y-2 text-[13px] text-white/95">
+            ${(p.features || []).map(f => `<li class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-amber-400 text-amber-950 flex items-center justify-center text-[10px] font-black shrink-0">✓</span><span>${f}</span></li>`).join('')}
+          </ul>
+          <div class="flex items-center gap-2 mt-5">
+            <a href="https://wa.me/${wa}?text=${encodeURIComponent('Hi, saya berminat dengan pelan ' + p.name + ' (' + p.price + ').')}" target="_blank" rel="noopener"
+               class="flex-1 bg-white text-gray-900 font-bold text-[13px] py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm hover:bg-gray-50 active:scale-[0.98] transition">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+              Subscribe to Plan
+            </a>
+            <button type="button" onclick="openEditPlan('${p.id}')" class="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="deletePlan('${p.id}')" class="w-10 h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition" title="Delete">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.openEditPlan = function(id) {
+      const p = (cardState.plans || []).find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('planModalTitle').textContent = 'Edit Pelan';
+      document.getElementById('editPlanId').value = p.id;
+      document.getElementById('plName').value = p.name;
+      document.getElementById('plPrice').value = p.price;
+      document.getElementById('plBadge').value = p.badge || '';
+      document.getElementById('plSubtitle').value = p.subtitle || '';
+      document.getElementById('plStyle').value = p.style || 'plan-grad-purple';
+      document.getElementById('plFeatures').value = (p.features || []).join('\n');
+      document.getElementById('planModal').classList.remove('hidden');
+    };
+
+    window.deletePlan = function(id) {
+      cardState.plans = (cardState.plans || []).filter(x => x.id !== id);
+      if (commitCard()) { renderPlansTab(); if (window.lucide) lucide.createIcons(); showToast('Pelan dipadam.'); }
+    };
+
+    function renderTestimonialsTab() {
+      const wrap = document.getElementById('testimonialsContainer');
+      const list = cardState.testimonials || [];
+      if (!list.length) {
+        wrap.innerHTML = `<div class="rounded-2xl border-2 border-dashed border-gray-200 py-10 px-4 text-center text-[13.5px] text-gray-500">There are no testimonials yet.</div>`;
+        return;
+      }
+      wrap.innerHTML = `<div class="space-y-3">` + list.map((t, i) => `
+        <div class="rounded-2xl bg-gray-50 border border-gray-100 p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-[14px] text-gray-900">${t.name}</div>
+              <div class="text-[12px] mt-0.5">${'⭐'.repeat(Number(t.rating) || 5)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="editTestimonial(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">Edit</button>
+              <button type="button" onclick="deleteTestimonial(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Padam</button>
+            </div>
+          </div>
+          <p class="text-[13px] text-gray-600 leading-relaxed mt-2">"${t.message}"</p>
+          ${t.image ? `<button type="button" onclick="openTestiLightbox(${i})" class="mt-2.5 block w-full overflow-hidden rounded-xl border border-gray-200 bg-white focus:outline-none"><img src="${t.image}" alt="Gambar testimoni ${t.name}" class="w-full max-h-56 object-cover hover:scale-[1.02] transition" /></button>` : ''}
+          ${t.tag ? `<div class="text-[11px] text-gray-400 font-medium mt-2">${t.tag}</div>` : ''}
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    window.editTestimonial = function(idx) {
+      const t = (cardState.testimonials || [])[idx];
+      if (!t) return;
+      document.getElementById('editTestiIndex').value = idx;
+      document.getElementById('testiName').value = t.name || '';
+      document.getElementById('testiRating').value = String(t.rating || 5);
+      document.getElementById('testiMessage').value = t.message || '';
+      document.getElementById('testiTag').value = t.tag || '';
+      setTestiImagePreview(t.image || '');
+      document.getElementById('testimonialForm').classList.remove('hidden');
+    };
+
+    window.deleteTestimonial = function(idx) {
+      cardState.testimonials.splice(idx, 1);
+      if (commitCard()) { renderTestimonialsTab(); showToast('Testimoni dipadam.'); }
+    };
+
+    function renderCustomButtonsEditor() {
+      const listEl = document.getElementById('customButtonsList');
+      if (!listEl) return;
+      const list = cardState.customButtons || [];
+      if (!list.length) {
+        listEl.className = 'text-center text-[12.5px] italic text-gray-400 py-2';
+        listEl.innerHTML = 'No more extra buttons.';
+        return;
+      }
+      listEl.className = 'space-y-2 text-left';
+      listEl.innerHTML = list.map((b, i) => `
+        <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${b.color};"></span>
+            <span class="text-[13px] font-bold text-gray-800 truncate">${b.icon || '🔗'} ${b.label}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editCustomButton(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">Edit</button>
+            <button type="button" onclick="deleteCustomButton(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Padam</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.editCustomButton = function(i) {
+      const b = (cardState.customButtons || [])[i];
+      if (!b) return;
+      document.getElementById('editBtnIndex').value = i;
+      document.getElementById('cbLabel').value = b.label;
+      document.getElementById('cbUrl').value = b.url;
+      document.getElementById('cbIcon').value = b.icon || '🔗';
+      document.getElementById('cbColor').value = b.color;
+      document.getElementById('customBtnForm').classList.remove('hidden');
+    };
+
+    window.deleteCustomButton = function(i) {
+      cardState.customButtons.splice(i, 1);
+      if (commitCard()) {
+        renderCardTab();
+        renderCustomButtonsEditor();
+        if (window.lucide) lucide.createIcons();
+        showToast('Butang tambahan dipadam.');
+      }
+    };
+
+    function populateEditor() {
+      document.getElementById('inpPhotoUrl').value = cardState.photoUrl;
+      document.getElementById('inpName').value = cardState.name;
+      document.getElementById('inpTitle').value = cardState.title;
+      document.getElementById('inpDealerId').value = cardState.dealerId;
+      document.getElementById('inpBio').value = cardState.bio;
+      document.getElementById('inpWhatsapp').value = cardState.whatsapp;
+      document.getElementById('inpTelegram').value = cardState.telegram;
+      document.getElementById('inpCoverage').value = cardState.coverage;
+      document.getElementById('inpQrLink').value = cardState.qrLink;
+      document.getElementById('inpDescText').value = cardState.descText;
+      document.getElementById('inpVideoLink').value = cardState.videoLink;
+      document.getElementById('cardVersionBadge').textContent = 'v' + cardState.version;
+    }
+
+    function renderDesignView() {
+      document.getElementById('dealerLoginView').classList.toggle('hidden', isLoggedIn);
+      document.getElementById('dealerEditorView').classList.toggle('hidden', !isLoggedIn);
+      if (isLoggedIn) {
+        populateEditor();
+        renderCustomButtonsEditor();
+        renderDeviceSessions();
+      }
+    }
+
+    function renderAll() {
+      renderCardTab();
+      renderPlansTab();
+      renderTestimonialsTab();
+      renderDesignView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('nav-btn-active', active);
+        b.classList.toggle('text-gray-500', !active);
+      });
+      if (tab === 'design') renderDesignView();
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Card quick actions
+    document.getElementById('btnCopyId').addEventListener('click', () => copyText(cardState.dealerId, 'Dealer ID disalin: ' + cardState.dealerId));
+    document.getElementById('btnShareTop').addEventListener('click', () => copyText(window.location.href, 'Pautan kad disalin!'));
+
+    // QR & Description Modals
+    document.getElementById('btnShowQR').addEventListener('click', () => {
+      const link = cardState.qrLink || window.location.href;
+      document.getElementById('qrModalUrl').textContent = link;
+      document.getElementById('qrModalImg').src = getQrImageSrc();
+      document.getElementById('qrModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseQr').addEventListener('click', () => document.getElementById('qrModal').classList.add('hidden'));
+    document.getElementById('btnCopyCardLink').addEventListener('click', () => copyText(cardState.qrLink || window.location.href, 'Pautan kad berjaya disalin!'));
+
+    document.getElementById('btnOpenDesc').addEventListener('click', () => {
+      document.getElementById('descModalText').textContent = cardState.descText;
+      document.getElementById('descModalVideo').href = cardState.videoLink || '#';
+      document.getElementById('descModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseDesc').addEventListener('click', () => document.getElementById('descModal').classList.add('hidden'));
+
+    // Plan modal
+    document.getElementById('btnAddPlan').addEventListener('click', () => {
+      document.getElementById('planModalTitle').textContent = 'Tambah Pelan Baharu';
+      document.getElementById('editPlanId').value = '';
+      document.getElementById('plName').value = '';
+      document.getElementById('plPrice').value = 'RM';
+      document.getElementById('plBadge').value = '';
+      document.getElementById('plSubtitle').value = '';
+      document.getElementById('plStyle').value = 'plan-grad-purple';
+      document.getElementById('plFeatures').value = '';
+      document.getElementById('planModal').classList.remove('hidden');
+    });
+    document.getElementById('btnClosePlanModal').addEventListener('click', () => document.getElementById('planModal').classList.add('hidden'));
+    document.getElementById('btnSavePlan').addEventListener('click', () => {
+      const id = document.getElementById('editPlanId').value;
+      const name = document.getElementById('plName').value.trim();
+      const price = document.getElementById('plPrice').value.trim();
+      if (!name || !price) { showToast('Sila isi Nama Pelan dan Harga.'); return; }
+      const obj = {
+        id: id || 'p' + Date.now(),
+        name,
+        price,
+        period: '/month',
+        badge: document.getElementById('plBadge').value.trim(),
+        subtitle: document.getElementById('plSubtitle').value.trim(),
+        style: document.getElementById('plStyle').value,
+        features: document.getElementById('plFeatures').value.split('\n').map(x => x.trim()).filter(Boolean)
+      };
+      if (id) {
+        const idx = cardState.plans.findIndex(x => x.id === id);
+        if (idx >= 0) cardState.plans[idx] = obj;
+      } else {
+        cardState.plans.push(obj);
+      }
+      document.getElementById('planModal').classList.add('hidden');
+      if (commitCard()) { renderPlansTab(); if (window.lucide) lucide.createIcons(); showToast('Pelan berjaya disimpan!'); }
+    });
+
+    // Testimonial form
+    document.getElementById('btnAddTestimonial').addEventListener('click', () => {
+      document.getElementById('editTestiIndex').value = '-1';
+      document.getElementById('testiName').value = '';
+      document.getElementById('testiRating').value = '5';
+      document.getElementById('testiMessage').value = '';
+      document.getElementById('testiTag').value = '';
+      setTestiImagePreview('');
+      document.getElementById('testimonialForm').classList.remove('hidden');
+    });
+    document.getElementById('btnCancelTestimonial').addEventListener('click', () => {
+      setTestiImagePreview('');
+      document.getElementById('testimonialForm').classList.add('hidden');
+    });
+    document.getElementById('testiImageFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        setTestiImagePreview(dataUrl);
+      } catch {
+        showToast('Gagal memuat gambar testimoni.');
+      }
+    });
+    document.getElementById('btnRemoveTestiImage').addEventListener('click', () => setTestiImagePreview(''));
+    document.getElementById('btnCloseTestiLightbox').addEventListener('click', () => {
+      document.getElementById('testiLightboxModal').classList.add('hidden');
+    });
+    document.getElementById('testiLightboxModal').addEventListener('click', (e) => {
+      if (e.target.id === 'testiLightboxModal') {
+        document.getElementById('testiLightboxModal').classList.add('hidden');
+      }
+    });
+    document.getElementById('btnSaveTestimonial').addEventListener('click', () => {
+      const name = document.getElementById('testiName').value.trim();
+      const rating = Number(document.getElementById('testiRating').value) || 5;
+      const message = document.getElementById('testiMessage').value.trim();
+      const tag = document.getElementById('testiTag').value.trim();
+      const idx = parseInt(document.getElementById('editTestiIndex').value, 10);
+      if (!name || !message) { showToast('Sila isi Nama Pelanggan dan Maklum Balas.'); return; }
+      const item = { name, rating, message, tag, image: currentTestiImageData || '' };
+      if (!cardState.testimonials) cardState.testimonials = [];
+      if (idx >= 0) cardState.testimonials[idx] = item;
+      else cardState.testimonials.unshift(item);
+      setTestiImagePreview('');
+      document.getElementById('testimonialForm').classList.add('hidden');
+      if (commitCard()) { renderTestimonialsTab(); showToast('Testimoni berjaya disimpan!'); }
+    });
+
+    // Dealer Login
+    document.getElementById('dealerLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginErrorBox');
+      errBox.classList.add('hidden');
+      if (!phone) {
+        errBox.textContent = 'Sila masukkan Nombor Telefon Dealer.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (pass !== getPassword()) {
+        errBox.textContent = 'Kata laluan tidak sah. (Demo: eastel123)';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const res = ensureDeviceRegistered();
+      if (!res.allowed) {
+        errBox.textContent = res.message;
+        errBox.classList.remove('hidden');
+        document.getElementById('deviceLimitModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      isLoggedIn = true;
+      sessionStorage.setItem('eastel_dealer_logged_in', 'true');
+      renderDesignView();
+      if (window.lucide) lucide.createIcons();
+      showToast('Berjaya log masuk sebagai Dealer!');
+    });
+
+    document.getElementById('btnTestThirdDeviceLogin').addEventListener('click', () => {
+      const errBox = document.getElementById('loginErrorBox');
+      errBox.textContent = 'Amaran: Had maksimum 2 peranti aktif telah dicapai. Sila log keluar dari peranti lain terlebih dahulu.';
+      errBox.classList.remove('hidden');
+      document.getElementById('deviceLimitModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btnCloseDeviceLimitModal').addEventListener('click', () => {
+      document.getElementById('deviceLimitModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      saveSessions(getSessions().filter(s => s.id !== CURRENT_DEVICE_ID));
+      isLoggedIn = false;
+      sessionStorage.removeItem('eastel_dealer_logged_in');
+      renderDesignView();
+      showToast('Anda telah log keluar.');
+    });
+
+    // Theme selector
+    document.querySelectorAll('.theme-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cardState.theme = btn.dataset.theme;
+        applyTheme(cardState.theme);
+        if (commitCard()) showToast('Tema dikemas kini!');
+      });
+    });
+
+    // File uploads
+    document.getElementById('inpPhotoFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        cardState.photoUrl = r.result;
+        document.getElementById('inpPhotoUrl').value = r.result;
+        if (commitCard()) { renderCardTab(); showToast('Gambar profil dikemas kini.'); }
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('inpQrFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        cardState.qrCustomImg = r.result;
+        if (commitCard()) { renderCardTab(); showToast('Gambar QR sendiri dimuat naik.'); }
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('btnResetQrImg').addEventListener('click', () => {
+      cardState.qrCustomImg = '';
+      if (commitCard()) { renderCardTab(); showToast('QR dikembalikan ke pautan asal.'); }
+    });
+    document.getElementById('btnQrUseCurrent').addEventListener('click', () => {
+      document.getElementById('inpQrLink').value = window.location.href;
+      cardState.qrLink = window.location.href;
+      if (commitCard()) { renderCardTab(); showToast('QR menggunakan pautan kad semasa.'); }
+    });
+    document.getElementById('btnQrUseWa').addEventListener('click', () => {
+      const wa = 'https://wa.me/' + (document.getElementById('inpWhatsapp').value || '').replace(/\D/g, '');
+      document.getElementById('inpQrLink').value = wa;
+      cardState.qrLink = wa;
+      if (commitCard()) { renderCardTab(); showToast('QR menggunakan pautan WhatsApp.'); }
+    });
+
+    // Custom Buttons Editor
+    document.getElementById('btnAddCustomBtn').addEventListener('click', () => {
+      document.getElementById('editBtnIndex').value = '-1';
+      document.getElementById('cbLabel').value = '';
+      document.getElementById('cbUrl').value = '';
+      document.getElementById('cbIcon').value = '🔗';
+      document.getElementById('cbColor').value = 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)';
+      document.getElementById('customBtnForm').classList.remove('hidden');
+    });
+    document.getElementById('btnCancelCustomBtn').addEventListener('click', () => document.getElementById('customBtnForm').classList.add('hidden'));
+    document.getElementById('btnSaveCustomBtn').addEventListener('click', () => {
+      const label = document.getElementById('cbLabel').value.trim();
+      let url = document.getElementById('cbUrl').value.trim();
+      const icon = document.getElementById('cbIcon').value.trim() || '🔗';
+      const color = document.getElementById('cbColor').value;
+      const idx = parseInt(document.getElementById('editBtnIndex').value, 10);
+      if (!label || !url) { showToast('Sila isi Nama Butang dan Pautan (URL).'); return; }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      const newBtn = { label, url, icon, color };
+      if (!cardState.customButtons) cardState.customButtons = [];
+      if (idx >= 0) cardState.customButtons[idx] = newBtn;
+      else cardState.customButtons.push(newBtn);
+      document.getElementById('customBtnForm').classList.add('hidden');
+      if (commitCard()) {
+        renderCardTab();
+        renderCustomButtonsEditor();
+        if (window.lucide) lucide.createIcons();
+        showToast(idx >= 0 ? 'Butang dikemas kini.' : 'Butang tambahan ditambah!');
+      }
+    });
+
+    // Security controls
+    document.getElementById('btnChangePassword').addEventListener('click', () => {
+      const np = document.getElementById('inpNewPassword').value.trim();
+      if (np.length < 4) { showToast('Kata laluan sekurang-kurangnya 4 aksara.'); return; }
+      localStorage.setItem(KEY_AUTH, np);
+      document.getElementById('inpNewPassword').value = '';
+      showToast('Kata laluan berjaya ditukar!');
+    });
+    document.getElementById('btnLogoutOthers').addEventListener('click', () => {
+      saveSessions(getSessions().filter(s => s.id === CURRENT_DEVICE_ID));
+      renderDeviceSessions();
+      showToast('Semua peranti lain telah dilog keluar.');
+    });
+    document.getElementById('btnTestThirdDevice').addEventListener('click', () => {
+      document.getElementById('deviceLimitModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('btnTestConflict').addEventListener('click', () => {
+      document.getElementById('conflictModal').classList.remove('hidden');
+    });
+    document.getElementById('btnConflictReload').addEventListener('click', () => {
+      cardState = loadCard();
+      localVersion = cardState.version;
+      document.getElementById('conflictModal').classList.add('hidden');
+      renderAll();
+      showToast('Data terkini telah dimuat semula.');
+    });
+    document.getElementById('btnConflictOverwrite').addEventListener('click', () => {
+      document.getElementById('conflictModal').classList.add('hidden');
+      commitCard(true);
+      renderAll();
+      showToast('Perubahan anda disimpan (ganti versi lama).');
+    });
+
+    // Save Changes & View Results
+    document.getElementById('btnSaveChanges').addEventListener('click', () => {
+      cardState.photoUrl = document.getElementById('inpPhotoUrl').value.trim() || cardState.photoUrl;
+      cardState.name = document.getElementById('inpName').value.trim() || cardState.name;
+      cardState.title = document.getElementById('inpTitle').value.trim() || cardState.title;
+      cardState.dealerId = document.getElementById('inpDealerId').value.trim() || cardState.dealerId;
+      cardState.bio = document.getElementById('inpBio').value.trim();
+      cardState.whatsapp = document.getElementById('inpWhatsapp').value.trim();
+      cardState.telegram = document.getElementById('inpTelegram').value.trim();
+      cardState.coverage = document.getElementById('inpCoverage').value.trim();
+      cardState.qrLink = document.getElementById('inpQrLink').value.trim();
+      cardState.descText = document.getElementById('inpDescText').value.trim();
+      cardState.videoLink = document.getElementById('inpVideoLink').value.trim();
+      if (commitCard()) {
+        renderCardTab();
+        renderPlansTab();
+        showToast('Semua perubahan berjaya disimpan!');
+      }
+    });
+    document.getElementById('btnViewResults').addEventListener('click', () => switchTab('card'));
+
+    // Initialize
+    renderAll();
+  </script>
+</body>
+</html>
